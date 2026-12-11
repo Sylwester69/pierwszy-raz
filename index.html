@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witaj, Sylwester!</title>
+<style>
+  /* WYGLĄD STRONY (kolory, czcionki, rozmieszczenie) */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #0f1023;
+    color: #f4f4f8;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  canvas { position: fixed; inset: 0; z-index: 0; }
+  .karta {
+    position: relative; z-index: 1;
+    text-align: center; padding: 48px 40px; max-width: 560px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px; backdrop-filter: blur(8px);
+  }
+  .fala { font-size: 64px; display: inline-block; animation: machaj 1.6s ease-in-out infinite; transform-origin: 70% 70%; }
+  @keyframes machaj { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(16deg); } 20%,40% { transform: rotate(-8deg); } }
+  h1 { font-size: 40px; margin: 12px 0 8px; }
+  h1 span { background: linear-gradient(90deg,#ffb347,#ff5f9e,#8f7bff); -webkit-background-clip: text; color: transparent; }
+  p { color: #c8c8d8; line-height: 1.6; }
+  #zegar { font-size: 15px; margin-top: 6px; color: #9a9ab5; }
+  button {
+    margin-top: 28px; padding: 14px 28px; font-size: 17px; font-weight: 600;
+    border: none; border-radius: 999px; cursor: pointer; color: #fff;
+    background: linear-gradient(90deg,#ff5f9e,#8f7bff);
+    transition: transform .15s;
+  }
+  button:hover { transform: scale(1.06); }
+  #cytat { min-height: 52px; margin-top: 20px; font-style: italic; }
+  #licznik { margin-top: 10px; font-size: 13px; color: #7d7d99; }
+</style>
+</head>
+<body>
+<canvas id="niebo"></canvas>
+
+<!-- TREŚĆ STRONY (to, co widać) -->
+<div class="karta">
+  <div class="fala">👋</div>
+  <h1>Cześć, <span>Sylwester!</span></h1>
+  <p style="font-size:20px;margin-bottom:8px">Witaj w świecie kodu 💻</p>
+  <p id="powitanie">Miło Cię widzieć.</p>
+  <p id="zegar"></p>
+  <button id="guzik">Daj mi motywację 🚀</button>
+  <p id="cytat"></p>
+  <p id="licznik"></p>
+</div>
+
+<script>
+  // ZACHOWANIE STRONY (co się dzieje po kliknięciu itd.)
+
+  // 1. Powitanie zależne od pory dnia
+  const godzina = new Date().getHours();
+  let pora = "Dobry wieczór";
+  if (godzina < 12) pora = "Dzień dobry";
+  else if (godzina < 18) pora = "Miłego popołudnia";
+  document.getElementById("powitanie").textContent =
+    pora + "! To Twoja pierwsza strona. Każdy programista od czegoś zaczynał.";
+
+  // 2. Zegar, który tyka co sekundę
+  function pokazCzas() {
+    document.getElementById("zegar").textContent =
+      "Teraz jest " + new Date().toLocaleTimeString("pl-PL");
+  }
+  pokazCzas();
+  setInterval(pokazCzas, 1000);
+
+  // 3. Guzik z losowymi tekstami
+  const teksty = [
+    "Każdy ekspert był kiedyś początkującym.",
+    "Błąd w kodzie to nie porażka, tylko wskazówka.",
+    "Małe kroki też prowadzą na szczyt.",
+    "Komputer robi dokładnie to, co mu każesz. Nawet jak się mylisz 😄",
+    "Dziś strona, jutro własna aplikacja!"
+  ];
+  let klikniecia = 0;
+  document.getElementById("guzik").addEventListener("click", () => {
+    const los = teksty[Math.floor(Math.random() * teksty.length)];
+    document.getElementById("cytat").textContent = "„" + los + "”";
+    klikniecia++;
+    document.getElementById("licznik").textContent = "Kliknięto: " + klikniecia + " razy";
+    wystrzel();
+  });
+
+  // 4. Gwiazdy w tle + konfetti po kliknięciu
+  const c = document.getElementById("niebo"), ctx = c.getContext("2d");
+  function rozmiar() { c.width = innerWidth; c.height = innerHeight; }
+  rozmiar(); addEventListener("resize", rozmiar);
+  const gwiazdy = Array.from({ length: 140 }, () => ({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 1.6 + 0.3, s: Math.random() * 0.3 + 0.05
+  }));
+  let konfetti = [];
+  function wystrzel() {
+    const kolory = ["#ffb347", "#ff5f9e", "#8f7bff", "#5fe0ff", "#7dff9e"];
+    for (let i = 0; i < 80; i++) konfetti.push({
+      x: innerWidth / 2, y: innerHeight / 2,
+      vx: (Math.random() - 0.5) * 12, vy: Math.random() * -12 - 2,
+      k: kolory[i % kolory.length], z: 60
+    });
+  }
+  function rysuj() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const g of gwiazdy) {
+      g.y += g.s; if (g.y > c.height) g.y = 0;
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 7); ctx.fill();
+    }
+    konfetti = konfetti.filter(p => p.y < c.height + 20);
+    for (const p of konfetti) {
+      p.vy += 0.35; p.x += p.vx; p.y += p.vy;
+      ctx.fillStyle = p.k; ctx.fillRect(p.x, p.y, 7, 7);
+    }
+    requestAnimationFrame(rysuj);
+  }
+  rysuj();
+</script>
+</body>
+</html>
